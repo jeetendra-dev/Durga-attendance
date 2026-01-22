@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0a0e14">
+    <title>Durga Buildwell हाजिरी</title>
+    <link rel="manifest" href="manifest.json">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e14;
+            --bg-secondary: #151921;
+            --bg-card: #1a1f2e;
+            --accent: #00d9ff;
+            --text-primary: #e8edf4;
+            --text-secondary: #8b95a8;
+            --success: #00e676;
+            --warning: #ffd600;
+            --danger: #ff1744;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Noto Sans Devanagari', 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        .gradient-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(0, 217, 255, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        header { text-align: center; margin-bottom: 2rem; padding-top: 1rem; }
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .subtitle { color: var(--text-secondary); font-size: 1rem; }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            max-width: 500px;
+            margin: 0 auto 1rem;
+        }
+        .form-group { margin-bottom: 1rem; }
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.9rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+        }
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .btn {
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), #00b8d4);
+            color: var(--bg-primary);
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-secondary { background: var(--bg-secondary); color: var(--text-primary); }
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            text-decoration: underline;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            display: block;
+            text-align: center;
+            cursor: pointer;
+        }
+        .success-text {
+            background: rgba(0, 230, 118, 0.1);
+            border-left: 3px solid var(--success);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .warning-text {
+            background: rgba(255, 214, 0, 0.1);
+            border-left: 3px solid var(--warning);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .info-text {
+            background: rgba(0, 217, 255, 0.1);
+            border-left: 3px solid var(--accent);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .category-item {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .photo-upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin: 1rem 0;
+            background: var(--bg-secondary);
+        }
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+        .file-input-label {
+            display: block;
+            padding: 1rem;
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .preview-image {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 12px;
+            margin-top: 1rem;
+            border: 2px solid var(--accent);
+        }
+        .site-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .site-header {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        .tab-nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+        }
+        .tab-btn {
+            padding: 0.8rem 1.5rem;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .tab-btn.active {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-color: var(--accent);
+        }
+        .admin-badge {
+            background: var(--success);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="gradient-bg"></div>
+    <div class="container">
+        <!-- LOGIN -->
+        <div id="loginScreen" class="screen active">
+            <header>
+                <h1>Durga Buildwell</h1>
+                <p class="subtitle">कर्मचारी हाजिरी प्रणाली</p>
+            </header>
+            <div class="card">
+                <h2 style="margin-bottom: 1.5rem;">लॉगिन करें</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>मोबाइल नंबर</label>
+                        <input type="tel" id="loginNumber" required placeholder="मोबाइल नंबर">
+                    </div>
+                    <div class="form-group">
+                        <label>पासवर्ड</label>
+                        <input type="password" id="loginPassword" required placeholder="पासवर्ड">
+                    </div>
+                    <button type="submit" class="btn">लॉगिन करें</button>
+                </form>
+                <button class="link-btn" onclick="showScreen('registerScreen')">नया खाता बनाएं</button>
+                <button class="link-btn" onclick="showScreen('adminLoginScreen')">🔒 Admin Login</button>
+            </div>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="registerScreen" class="screen">
+            <header>
+                <h1>Durga Buildwell</h1>
+                <p class="subtitle">नया खाता</p>
+            </header>
+            <div class="card">
+                <h2 style="margin-bottom: 1.5rem;">रजिस्टर करें</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label>मोबाइल नंबर</label>
+                        <input type="tel" id="regNumber" required placeholder="मोबाइल नंबर">
+                    </div>
+                    <div class="form-group">
+                        <label>नाम</label>
+                        <input type="text" id="regName" required placeholder="पूरा नाम">
+                    </div>
+                    <div class="form-group">
+                        <label>पद / Category</label>
+                        <select id="regCategory" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>पासवर्ड</label>
+                        <input type="password" id="regPassword" required placeholder="पासवर्ड">
+                    </div>
+                    <button type="submit" class="btn">रजिस्टर करें</button>
+                </form>
+                <button class="link-btn" onclick="showScreen('loginScreen')">लॉगिन पर जाएं</button>
+            </div>
+        </div>
+
+        <!-- ADMIN LOGIN -->
+        <div id="adminLoginScreen" class="screen">
+            <header>
+                <h1>Durga Buildwell</h1>
+                <p class="subtitle">Admin Access</p>
+            </header>
+            <div class="card">
+                <h2 style="margin-bottom: 1.5rem;">🔒 Admin Login</h2>
+                <form id="adminLoginForm">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="adminUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="adminPassword" required>
+                    </div>
+                    <button type="submit" class="btn">Login</button>
+                </form>
+                <button class="link-btn" onclick="showScreen('loginScreen')">Back</button>
+            </div>
+        </div>
+
+        <!-- EMPLOYEE DASHBOARD -->
+        <div id="employeeDashboard" class="screen">
+            <button class="btn btn-danger" style="margin-bottom: 1rem;" onclick="logout()">Logout</button>
+            <header>
+                <h1>स्वागत है, <span id="employeeName"></span></h1>
+                <p class="subtitle">हाजिरी भरें</p>
+            </header>
+            <div class="warning-text">
+                📸 <strong>ध्यान दें:</strong> फोटो खींचते समय location ON रखें!
+            </div>
+            <div class="card">
+                <button class="btn btn-success" onclick="markAttendance()">आज की हाजिरी भरें</button>
+            </div>
+        </div>
+
+        <!-- MARK ATTENDANCE -->
+        <div id="markAttendanceScreen" class="screen">
+            <button class="btn btn-secondary" style="margin-bottom: 1rem;" onclick="showScreen('employeeDashboard')">वापस जाएं</button>
+            <header>
+                <h1>हाजिरी भरें</h1>
+            </header>
+            <div class="card">
+                <form id="attendanceForm">
+                    <div class="form-group">
+                        <label>नाम</label>
+                        <input type="text" id="attName" required readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>पद / Category</label>
+                        <input type="text" id="attCategory" required readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>साइट का नाम</label>
+                        <input type="text" id="attSite" required placeholder="साइट का नाम">
+                    </div>
+                    <div class="photo-upload-area" id="uploadArea">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📸</div>
+                        <h3>फोटो अपलोड करें</h3>
+                        <p style="color: var(--text-secondary); margin: 0.5rem 0;">Location के साथ</p>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="photoInput" accept="image/*" capture="environment" onchange="handlePhoto(event)">
+                            <label for="photoInput" class="file-input-label">📷 फोटो लें</label>
+                        </div>
+                        <img id="photoPreview" class="preview-image" style="display: none;">
+                    </div>
+                    <button type="submit" class="btn btn-success" id="submitBtn" disabled>हाजिरी जमा करें</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ADMIN DASHBOARD -->
+        <div id="adminDashboard" class="screen">
+            <button class="btn btn-danger" style="margin-bottom: 1rem;" onclick="logout()">Logout</button>
+            <header>
+                <h1>Admin Dashboard <span class="admin-badge">ADMIN</span></h1>
+            </header>
+
+            <!-- Tabs -->
+            <div class="tab-nav">
+                <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+                <button class="tab-btn" onclick="switchTab('categories')">📋 Categories</button>
+                <button class="tab-btn" onclick="switchTab('settings')">⚙️ Settings</button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboardTab" class="tab-content">
+                <div class="success-text">
+                    📊 Real-time attendance data<br>
+                    <a href="https://docs.google.com/spreadsheets/" target="_blank" style="color: var(--success); font-weight: bold;">→ Open Google Sheets</a>
+                </div>
+
+                <!-- Overall Stats -->
+                <div class="card">
+                    <h2 style="margin-bottom: 1rem;">📊 आज की कुल हाजिरी</h2>
+                    <div class="stat-grid" id="categoryStats"></div>
+                </div>
+
+                <!-- Site-wise Stats -->
+                <div class="card">
+                    <h2 style="margin-bottom: 1rem;">🏗️ साइट के अनुसार</h2>
+                    <div id="siteStats"></div>
+                </div>
+            </div>
+
+            <!-- Categories Tab -->
+            <div id="categoriesTab" class="tab-content" style="display: none;">
+                <div class="card">
+                    <h2 style="margin-bottom: 1rem;">📋 Categories प्रबंधित करें</h2>
+                    <div class="form-group">
+                        <label>नई Category जोड़ें</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" id="newCategory" placeholder="Category Name (Hindi/English)">
+                            <button class="btn" onclick="addCategory()" style="width: auto; padding: 0.9rem 1.5rem;">जोड़ें</button>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <label>मौजूदा Categories</label>
+                        <div id="categoryList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settingsTab" class="tab-content" style="display: none;">
+                <div class="card">
+                    <h2 style="margin-bottom: 1rem;">⚙️ Google Sheets Settings</h2>
+                    <div class="info-text">
+                        📌 <strong>Setup Instructions:</strong><br>
+                        1. Open your Google Sheet<br>
+                        2. Extensions → Apps Script<br>
+                        3. Deploy as Web App<br>
+                        4. Copy the Web App URL<br>
+                        5. Paste below
+                    </div>
+                    <div class="form-group">
+                        <label>Google Apps Script Web App URL</label>
+                        <textarea id="webAppUrl" placeholder="https://script.google.com/macros/s/AKfycby.../exec"></textarea>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            Current: <span id="currentUrl" style="color: var(--accent); word-break: break-all;"></span>
+                        </p>
+                    </div>
+                    <button class="btn btn-success" onclick="saveWebAppUrl()">💾 Save URL</button>
+                </div>
+
+                <div class="card">
+                    <h2 style="margin-bottom: 1rem;">🔐 Change Admin Password</h2>
+                    <div class="form-group">
+                        <label>New Username</label>
+                        <input type="text" id="newUsername" placeholder="New admin username">
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="newPassword" placeholder="New admin password">
+                    </div>
+                    <button class="btn" onclick="changeAdminCredentials()">🔄 Update Credentials</button>
+                </div>
+
+                <div class="card">
+                    <h2 style="margin-bottom: 1rem;">🗑️ Clear All Data</h2>
+                    <div class="warning-text">
+                        ⚠️ <strong>Warning:</strong> This will delete all local data (users, attendance). Google Sheets data will NOT be affected.
+                    </div>
+                    <button class="btn btn-danger" onclick="clearAllData()">Clear All Local Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONFIG - Default Admin Credentials
+        const DEFAULT_ADMIN_USERNAME = 'admin';
+        const DEFAULT_ADMIN_PASSWORD = 'durga2026';
+
+        // Default Categories
+        const DEFAULT_CATEGORIES = [
+            'Driver ड्राइवर',
+            'Helper हेल्पर',
+            'Engineer इंजीनियर',
+            'Safety Engineer सुरक्षा इंजीनियर',
+            'Surveyor सर्वेयर',
+            'Dumping Supervisor डम्पिंग सुपरवाइजर',
+            'Supervisor सुपरवाइजर',
+            'Maintenance Incharge रखरखाव प्रभारी',
+            'Store Incharge स्टोर प्रभारी',
+            'Site Incharge साइट प्रभारी',
+            'JCB Operator जेसीबी ऑपरेटर',
+            'Grader Operator ग्रेडर ऑपरेटर',
+            'Roller Operator रोलर ऑपरेटर'
+        ];
+
+        let currentUser = null;
+        let isAdmin = false;
+        let uploadedPhoto = null;
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+
+        // Storage Functions
+        function getWebAppUrl() {
+            return localStorage.getItem('durga-webapp-url') || '';
+        }
+        function saveWebAppUrlToStorage(url) {
+            localStorage.setItem('durga-webapp-url', url);
+        }
+        function getAdminCredentials() {
+            const stored = localStorage.getItem('durga-admin-creds');
+            if (stored) {
+                return JSON.parse(stored);
+            }
+            return { username: DEFAULT_ADMIN_USERNAME, password: DEFAULT_ADMIN_PASSWORD };
+        }
+        function saveAdminCredentials(username, password) {
+            localStorage.setItem('durga-admin-creds', JSON.stringify({ username, password }));
+        }
+        function getCategories() {
+            const stored = localStorage.getItem('durga-categories');
+            return stored ? JSON.parse(stored) : DEFAULT_CATEGORIES;
+        }
+        function saveCategories(cats) {
+            localStorage.setItem('durga-categories', JSON.stringify(cats));
+        }
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('durga-users') || '[]');
+        }
+        function saveUsers(users) {
+            localStorage.setItem('durga-users', JSON.stringify(users));
+        }
+        function getAttendance() {
+            return JSON.parse(localStorage.getItem('durga-attendance') || '[]');
+        }
+        function saveAttendance(records) {
+            localStorage.setItem('durga-attendance', JSON.stringify(records.slice(0, 500)));
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (id === 'registerScreen') loadCategoriesToSelect();
+            if (id === 'adminDashboard') {
+                switchTab('dashboard');
+                loadAdminDashboard();
+            }
+        }
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Show tab content
+            document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+            document.getElementById(tabName + 'Tab').style.display = 'block';
+
+            if (tabName === 'dashboard') loadAdminDashboard();
+            if (tabName === 'categories') loadCategoryList();
+            if (tabName === 'settings') loadSettingsTab();
+        }
+
+        function loadSettingsTab() {
+            const currentUrl = getWebAppUrl();
+            document.getElementById('currentUrl').textContent = currentUrl || 'Not configured';
+            if (currentUrl) {
+                document.getElementById('webAppUrl').value = currentUrl;
+            }
+        }
+
+        function saveWebAppUrl() {
+            const url = document.getElementById('webAppUrl').value.trim();
+            if (!url) {
+                alert('Please enter a URL!');
+                return;
+            }
+            if (!url.includes('script.google.com')) {
+                alert('Invalid URL! Must be a Google Apps Script URL');
+                return;
+            }
+            saveWebAppUrlToStorage(url);
+            alert('✅ Web App URL saved successfully!');
+            loadSettingsTab();
+        }
+
+        function changeAdminCredentials() {
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value.trim();
+
+            if (!username || !password) {
+                alert('Please fill both fields!');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters!');
+                return;
+            }
+
+            saveAdminCredentials(username, password);
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newPassword').value = '';
+            alert('✅ Admin credentials updated!\n\nNew Username: ' + username + '\n\n⚠️ Remember these credentials!');
+        }
+
+        function clearAllData() {
+            if (!confirm('⚠️ Are you sure? This will delete ALL local data!\n\nGoogle Sheets data will NOT be affected.')) {
+                return;
+            }
+            if (!confirm('Last chance! Delete all local data?')) {
+                return;
+            }
+
+            localStorage.removeItem('durga-users');
+            localStorage.removeItem('durga-attendance');
+            alert('✅ All local data cleared!');
+        }
+
+        function loadCategoriesToSelect() {
+            const select = document.getElementById('regCategory');
+            select.innerHTML = '<option value="">पद चुनें</option>';
+            getCategories().forEach(cat => {
+                select.innerHTML += `<option value="${cat}">${cat}</option>`;
+            });
+        }
+
+        // Register
+        document.getElementById('registerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const number = document.getElementById('regNumber').value.trim();
+            const name = document.getElementById('regName').value.trim();
+            const category = document.getElementById('regCategory').value;
+            const password = document.getElementById('regPassword').value;
+
+            if (!category) {
+                alert('कृपया पद चुनें');
+                return;
+            }
+
+            const users = getUsers();
+            if (users.find(u => u.number === number)) {
+                alert('यह नंबर पहले से रजिस्टर है!');
+                return;
+            }
+
+            users.push({ number, name, category, password });
+            saveUsers(users);
+            alert('✅ रजिस्ट्रेशन सफल!');
+            showScreen('loginScreen');
+        });
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const number = document.getElementById('loginNumber').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            const users = getUsers();
+            const user = users.find(u => u.number === number && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                isAdmin = false;
+                document.getElementById('employeeName').textContent = user.name;
+                showScreen('employeeDashboard');
+            } else {
+                alert('❌ गलत जानकारी!');
+            }
+        });
+
+        // Admin Login
+        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('adminUsername').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            const creds = getAdminCredentials();
+
+            if (username === creds.username && password === creds.password) {
+                isAdmin = true;
+                currentUser = { name: 'Admin' };
+                showScreen('adminDashboard');
+            } else {
+                alert('❌ Invalid credentials!');
+            }
+        });
+
+        function markAttendance() {
+            document.getElementById('attName').value = currentUser.name;
+            document.getElementById('attCategory').value = currentUser.category;
+            uploadedPhoto = null;
+            document.getElementById('photoPreview').style.display = 'none';
+            document.getElementById('submitBtn').disabled = true;
+            showScreen('markAttendanceScreen');
+        }
+
+        function handlePhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedPhoto = e.target.result;
+                document.getElementById('photoPreview').src = uploadedPhoto;
+                document.getElementById('photoPreview').style.display = 'block';
+                document.getElementById('submitBtn').disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('attendanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!uploadedPhoto) {
+                alert('कृपया फोटो अपलोड करें!');
+                return;
+            }
+
+            const site = document.getElementById('attSite').value.trim();
+            const now = new Date();
+            const record = {
+                date: now.toISOString().split('T')[0],
+                time: now.toLocaleTimeString('hi-IN'),
+                number: currentUser.number,
+                name: currentUser.name,
+                category: currentUser.category,
+                site: site,
+                photo: 'Uploaded'
+            };
+
+            // Save to Google Sheets
+            const webAppUrl = getWebAppUrl();
+            if (webAppUrl) {
+                try {
+                    await fetch(webAppUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain' },
+                        body: JSON.stringify(record)
+                    });
+                } catch (err) {
+                    console.error('Google Sheets sync error:', err);
+                }
+            }
+
+            // Save locally
+            const records = getAttendance();
+            records.unshift(record);
+            saveAttendance(records);
+
+            alert('✅ हाजिरी जमा हो गई!');
+            showScreen('employeeDashboard');
+        });
+
+        function loadAdminDashboard() {
+            const today = new Date().toISOString().split('T')[0];
+            const records = getAttendance().filter(r => r.date === today);
+            const categories = getCategories();
+
+            // Category Stats
+            const categoryStats = {};
+            categories.forEach(cat => categoryStats[cat] = 0);
+            records.forEach(r => {
+                if (categoryStats[r.category] !== undefined) {
+                    categoryStats[r.category]++;
+                }
+            });
+
+            const statsHTML = categories.map(cat => `
+                <div class="stat-card">
+                    <div class="stat-label">${cat}</div>
+                    <div class="stat-value">${categoryStats[cat]}</div>
+                </div>
+            `).join('');
+            document.getElementById('categoryStats').innerHTML = statsHTML;
+
+            // Site Stats
+            const siteStats = {};
+            records.forEach(r => {
+                if (!siteStats[r.site]) {
+                    siteStats[r.site] = {};
+                    categories.forEach(cat => siteStats[r.site][cat] = 0);
+                }
+                if (siteStats[r.site][r.category] !== undefined) {
+                    siteStats[r.site][r.category]++;
+                }
+            });
+
+            const siteHTML = Object.keys(siteStats).map(site => {
+                const cats = categories.map(cat => {
+                    const count = siteStats[site][cat] || 0;
+                    if (count === 0) return '';
+                    return `<div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                        <span>${cat}</span>
+                        <span style="color: var(--accent); font-weight: 600;">${count}</span>
+                    </div>`;
+                }).filter(Boolean).join('');
+
+                return `<div class="site-card">
+                    <div class="site-header">${site}</div>
+                    ${cats}
+                </div>`;
+            }).join('');
+            document.getElementById('siteStats').innerHTML = siteHTML || '<p style="color: var(--text-secondary);">आज कोई डेटा नहीं</p>';
+        }
+
+        function loadCategoryList() {
+            const categories = getCategories();
+            const html = categories.map((cat, i) => `
+                <div class="category-item">
+                    <span>${cat}</span>
+                    <button class="delete-btn" onclick="deleteCategory(${i})">हटाएं</button>
+                </div>
+            `).join('');
+            document.getElementById('categoryList').innerHTML = html;
+        }
+
+        function addCategory() {
+            const input = document.getElementById('newCategory');
+            const newCat = input.value.trim();
+            if (!newCat) {
+                alert('कृपया Category नाम डालें!');
+                return;
+            }
+
+            const categories = getCategories();
+            if (categories.includes(newCat)) {
+                alert('यह Category पहले से है!');
+                return;
+            }
+
+            categories.push(newCat);
+            saveCategories(categories);
+            input.value = '';
+            loadCategoryList();
+            alert('✅ Category जोड़ दी गई!');
+        }
+
+        function deleteCategory(index) {
+            if (!confirm('क्या आप इस Category को हटाना चाहते हैं?')) return;
+            
+            const categories = getCategories();
+            categories.splice(index, 1);
+            saveCategories(categories);
+            loadCategoryList();
+            alert('✅ Category हटा दी गई!');
+        }
+
+        function logout() {
+            currentUser = null;
+            isAdmin = false;
+            showScreen('loginScreen');
+        }
+
+        // Initialize
+        loadCategoriesToSelect();
+    </script>
+</body>
+</html>
